@@ -25,6 +25,9 @@ for p in "$W"/ds/Documentation/resources/kernel-patches/non-GKI/*.patch; do
   fi
 done
 
+# drvgen.mk: при пустом списке DTB временный файл не создаётся и mv падает
+sed -i -E 's/^\trm -f \$@\.tmp[[:space:]]*$/&\n\ttouch $@.tmp/' scripts/drvgen/drvgen.mk
+grep -q 'touch \$@\.tmp' scripts/drvgen/drvgen.mk || { echo "drvgen.mk не исправлен:"; sed -n '75,120p' scripts/drvgen/drvgen.mk; exit 1; }
 mkdir -p out
 cp "$ROOT/suzaku.config" out/.config
 NEED="SYSVIPC POSIX_MQUEUE IPC_NS PID_NS UTS_NS NET_NS USER_NS DEVTMPFS CGROUP_DEVICE CGROUP_PIDS"
